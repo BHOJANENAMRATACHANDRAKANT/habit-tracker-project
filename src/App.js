@@ -1,23 +1,43 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useEffect, useState } from 'react';
+import HabitForm from './components/HabitForm';
+import HabitList from './components/HabitList';
+import ProgressChart from './components/ProgressChart';
+import { addHabit, getHabits, updateHabit } from './db';
 
 function App() {
+  const [habits, setHabits] = useState([]);
+
+  useEffect(() => {
+    loadHabits();
+  }, []);
+
+  const loadHabits = async () => {
+    const data = await getHabits();
+    setHabits(data);
+  };
+
+  const handleAdd = async (habit) => {
+    await addHabit(habit);
+    loadHabits();
+  };
+
+  const handleToggle = async (habit) => {
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!habit.dates.includes(today)) {
+      habit.dates.push(today);
+    }
+
+    await updateHabit(habit);
+    loadHabits();
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: '20px' }}>
+      <h1>Habit Tracker</h1>
+      <HabitForm onAdd={handleAdd} />
+      <HabitList habits={habits} onToggle={handleToggle} />
+      <ProgressChart habits={habits} />
     </div>
   );
 }
